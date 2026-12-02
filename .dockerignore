@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+Dockerfile
+.dockerignore
+render.yaml
+README.md
+AGENTS.md
+CLAUDE.md
+*.tsbuildinfo
+npm-debug.log*

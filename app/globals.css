@@ -1,26 +1,89 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Paleta copiada de com.example.ui.theme.ColorKt */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-denim: #55799b;
+  --color-denim-dark: #3e5b78;
+  --color-denim-soft: #e9f0f6;
+  --color-navy-900: #0f172a;
+  --color-navy-800: #1e293b;
+  --color-slate-600: #475569;
+  --color-slate-500: #64748b;
+  --color-slate-400: #94a3b8;
+  --color-line: #e2e0da;
+  --color-surface-alt: #eceae4;
+  --color-bg: #f6f5f2;
+  --color-card: #ffffff;
+
+  --color-red: #ef4444;
+  --color-red-soft: #fee2e2;
+  --color-red-dark: #b91c1c;
+  --color-amber: #f59e0b;
+  --color-amber-soft: #fef3c7;
+  --color-amber-dark: #b45309;
+  --color-green: #10b981;
+  --color-green-soft: #d1fae5;
+  --color-green-dark: #047857;
+
+  --color-yape: #742284;
+  --color-yape-soft: #f3e8ff;
+  --color-yape-teal: #00c9b7;
+
+  --color-audit-bg: #fffbeb;
+  --color-audit-line: #fde68a;
+  --color-audit-text: #92400e;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-navy-900);
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-card;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-denim text-white hover:bg-denim-dark;
+}
+
+@utility btn-outline {
+  @apply btn border border-line bg-card text-navy-800 hover:bg-surface-alt;
+}
+
+@utility btn-yape {
+  @apply btn bg-yape text-white hover:brightness-110;
+}
+
+@utility chip {
+  @apply shrink-0 cursor-pointer rounded-full border border-line bg-card px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-denim;
+}
+
+@utility chip-on {
+  @apply shrink-0 cursor-pointer rounded-full border border-denim bg-denim px-3 py-1.5 text-xs font-medium text-white transition;
+}
+
+@utility input {
+  @apply w-full rounded-[10px] border border-line bg-card px-3 py-2.5 text-sm outline-none focus:border-denim focus:ring-2 focus:ring-denim-soft;
+}
+
+@utility label {
+  @apply mb-1.5 block text-xs font-semibold text-slate-600;
+}
+
+@utility pill {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
 }

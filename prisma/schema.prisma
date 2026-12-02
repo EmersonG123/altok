@@ -1,0 +1,213 @@
+// AltoK - UNSCH · esquema migrado desde los modelos Kotlin de la app Android.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Auth.js (Google) ─────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+
+  // StudentProfile
+  acceptedLey29733    Boolean       @default(false)
+  onboarded           Boolean       @default(false)
+  escuela             Escuela       @default(EDUCACION_SECUNDARIA)
+  seccion             Seccion       @default(A)
+  especialidad        Especialidad  @default(INGLES_LENGUA_ESPANOLA)
+  enrolledCourses     String[]
+  subscriptionUntil   DateTime?
+  notificationsReadAt DateTime      @default(now())
+
+  accounts      Account[]
+  sessions      Session[]
+  completions   TaskCompletion[]
+  payments      YapePayment[]
+  notifications Notification[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ───────────── Dominio AltoK ─────────────
+
+enum Escuela {
+  EDUCACION_SECUNDARIA
+}
+
+enum Seccion {
+  A
+  B
+  C
+}
+
+enum Especialidad {
+  INGLES_LENGUA_ESPANOLA
+  LENGUA_ESPANOLA_LITERATURA
+  MATEMATICA_FISICA_INFORMATICA
+  CIENCIAS_SOCIALES_FILOSOFIA
+}
+
+enum EvaluationType {
+  EXAMEN_PARCIAL
+  CONTROL_LECTURA
+  EXPOSICION
+  ENTREGA_PROYECTO
+  PRACTICA_CALIFICADA
+  OTRAS_ACTIVIDADES
+}
+
+enum ResourceCategory {
+  APUNTES
+  EXAMENES
+  BALOTARIOS
+  CUESTIONARIOS
+}
+
+enum ResourceFormat {
+  PDF
+  VIDEO
+}
+
+enum YapeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AuditActionType {
+  TASK_CREATED
+  TASK_EDITED
+  RESOURCE_UPLOADED
+  PAYMENT_APPROVED
+  PAYMENT_REJECTED
+  REPORT_RESOLVED
+}
+
+model Task {
+  id                     String         @id @default(cuid())
+  courseName             String
+  escuela                Escuela        @default(EDUCACION_SECUNDARIA)
+  seccion                Seccion
+  evaluationType         EvaluationType
+  dueAt                  DateTime
+  classroom              String
+  description            String
+  publishedAt            DateTime       @default(now())
+  auditChangeLabel       String?
+  isCriticalUpdateNotified Boolean      @default(false)
+
+  completions TaskCompletion[]
+  reports     ErrorReport[]
+}
+
+// "Completado / estudiado" es personal de cada alumno.
+model TaskCompletion {
+  userId String
+  taskId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([userId, taskId])
+}
+
+model Resource {
+  id           String           @id @default(cuid())
+  title        String
+  courseName   String
+  unitLabel    String
+  category     ResourceCategory
+  format       ResourceFormat
+  authorLabel  String
+  pagesCount   Int
+  page1Content String
+  lockedPages  String[]
+  fileName     String?
+  url          String?
+  videoDuration String?
+  createdAt    DateTime         @default(now())
+}
+
+model YapePayment {
+  id            String     @id @default(cuid())
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operationCode String
+  amountText    String     @default("S/ 10.00")
+  receiptName   String?
+  receiptMime   String?
+  receipt       Bytes?
+  status        YapeStatus @default(PENDING)
+  createdAt     DateTime   @default(now())
+}
+
+model AuditLog {
+  id          String          @id @default(cuid())
+  actorEmail  String
+  actionType  AuditActionType
+  targetTitle String
+  details     String
+  createdAt   DateTime        @default(now())
+}
+
+model ErrorReport {
+  id                  String   @id @default(cuid())
+  taskId              String
+  task                Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskCourse          String
+  studentEmail        String
+  reason              String
+  suggestedCorrection String
+  isResolved          Boolean  @default(false)
+  createdAt           DateTime @default(now())
+}
+
+// userId nulo = aviso para todos los alumnos.
+model Notification {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  message    String
+  isCritical Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}

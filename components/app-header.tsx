@@ -37,19 +37,19 @@ export function AppHeader(props: {
             AltoK <span className="text-slate-400">|</span> UNSCH
           </p>
           <p className="truncate text-sm font-semibold text-navy-900">
-            {inAdmin ? "Panel Administrador · AltoK - UNSCH" : `Hola, ${first}`}
+            {inAdmin ? "Panel Admin · AltoK - UNSCH" : `Hola, ${first}`}
           </p>
         </div>
 
         {props.isAdmin && (
           <Link
             href={inAdmin ? "/pendientes" : "/admin"}
-            title="Cambiar vista de rol"
+            title={inAdmin ? "Cambiar a vista Estudiante" : "Cambiar a vista Admin"}
             className={`hidden rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${
               inAdmin ? "bg-denim text-white" : "bg-denim-soft text-denim-dark"
             }`}
           >
-            {inAdmin ? "Vista Estudiante" : "Vista Administrador"}
+            {inAdmin ? "Admin" : "Estudiante"} ⇄
           </Link>
         )}
 
@@ -128,7 +128,7 @@ export function AppHeader(props: {
           </Link>
           {props.isAdmin && (
             <Link href={inAdmin ? "/pendientes" : "/admin"} className="btn-outline w-full" onClick={() => setOpenMenu(false)}>
-              <Icon name="shield" className="size-4" /> {inAdmin ? "Vista Estudiante" : "Vista Administrador"}
+              <Icon name="shield" className="size-4" /> {inAdmin ? "Ir a vista Estudiante" : "Ir a vista Admin"}
             </Link>
           )}
           <form action={logout}>

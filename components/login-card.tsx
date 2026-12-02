@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { loginWithGoogle } from "@/app/actions";
+import { loginAsAdmin, loginWithGoogle } from "@/app/actions";
 import { Logo } from "@/components/ui";
 import { Modal } from "@/components/modal";
 
@@ -67,6 +67,8 @@ export function LoginCard({ domainLabel, errorMsg }: { domainLabel: string | nul
         {warn && <p className="text-xs font-medium text-red-dark">Debes aceptar la Política de Privacidad (Ley N° 29733) para ingresar.</p>}
       </form>
 
+      <AdminLogin />
+
       <Modal open={showLegal} onClose={() => setShowLegal(false)} title="Ley N° 29733 · Protección de Datos Personales">
         <div className="space-y-3 text-sm text-slate-600">
           <p>
@@ -87,6 +89,23 @@ export function LoginCard({ domainLabel, errorMsg }: { domainLabel: string | nul
         </button>
       </Modal>
     </div>
+  );
+}
+
+function AdminLogin() {
+  const [error, action, pending] = useActionState(loginAsAdmin, null);
+  return (
+    <details className="mt-5 border-t border-line pt-4">
+      <summary className="cursor-pointer text-xs font-semibold text-slate-500">Acceso administrador</summary>
+      <form action={action} className="mt-3 space-y-3">
+        <input name="username" required autoComplete="username" placeholder="Usuario" className="w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm" />
+        <input name="password" type="password" required autoComplete="current-password" placeholder="Contraseña" className="w-full rounded-[10px] border border-line bg-white px-3 py-2 text-sm" />
+        {error && <p className="text-xs font-medium text-red-dark">{error}</p>}
+        <button type="submit" disabled={pending} className="btn-primary w-full">
+          {pending ? "Ingresando…" : "Ingresar como administrador"}
+        </button>
+      </form>
+    </details>
   );
 }
 

@@ -10,6 +10,7 @@ import type {
   ResourceFormat,
   Seccion,
 } from "@prisma/client";
+import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { requireAdmin, requireUser } from "@/lib/session";
@@ -28,6 +29,20 @@ async function audit(actorEmail: string, actionType: AuditActionType, targetTitl
 
 export async function loginWithGoogle() {
   await signIn("google", { redirectTo: "/onboarding" });
+}
+
+export async function loginAsAdmin(_prev: string | null, form: FormData): Promise<string | null> {
+  try {
+    await signIn("admin", {
+      username: form.get("username"),
+      password: form.get("password"),
+      redirectTo: "/admin",
+    });
+  } catch (e) {
+    if (e instanceof AuthError) return "Usuario o contraseña incorrectos.";
+    throw e; // el redirect de éxito se propaga como excepción
+  }
+  return null;
 }
 
 export async function logout() {

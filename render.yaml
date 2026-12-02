@@ -21,3 +21,8 @@ services:
         value: unsch.edu.pe
       - key: ADMIN_EMAILS
         sync: false
+      # Acceso de administrador con usuario y contraseña (entra como el primer correo de ADMIN_EMAILS).
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false

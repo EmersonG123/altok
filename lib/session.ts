@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { YAPE } from "@/lib/constants";
+import { adminLoginEmail } from "@/lib/admin-auth";
 
 /** Correos con acceso a la Vista Administrador (reemplaza la clave fija "12345" del APK). */
 export function isAdminEmail(email: string) {
+  if (email.toLowerCase() === adminLoginEmail()) return true;
   return (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())

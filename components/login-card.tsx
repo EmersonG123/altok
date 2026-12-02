@@ -278,6 +278,9 @@ function FloatingInput({
         required
         id={rest.name}
         placeholder=" "
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
         {...rest}
         className="peer w-full bg-transparent px-3 pb-2 pt-5 text-sm text-navy-900 outline-none"
       />

@@ -8,11 +8,12 @@ const scrypt = promisify(scryptCb) as (pwd: string, salt: Buffer, len: number) =
 /** Contraseña inicial del acceso admin. Se cambia desde Panel Administrador → Cuenta. */
 export const DEFAULT_ADMIN_PASSWORD = "admin123";
 
-export const adminUsername = () => (process.env.ADMIN_USERNAME || "admin").trim();
+/** Usuario fijo del acceso admin. */
+export const adminUsername = () => "admin";
 
-/** El acceso por usuario/contraseña entra como el primer correo de ADMIN_EMAILS. */
+/** Correo de la cuenta admin: el primero de ADMIN_EMAILS o, si no hay, uno fijo. */
 export function adminLoginEmail() {
-  return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).find(Boolean) ?? null;
+  return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).find(Boolean) ?? "admin@altok.app";
 }
 
 export function safeEqual(a: string, b: string) {

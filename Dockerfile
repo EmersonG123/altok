@@ -40,4 +40,5 @@ EXPOSE 3000
 
 # Al arrancar: sincroniza las tablas, carga datos de ejemplo si la base está vacía y levanta la web.
 # Pon SKIP_DB_SETUP=1 para arrancar directo.
-CMD ["sh", "-c", "if [ \"$SKIP_DB_SETUP\" != \"1\" ]; then /tools/node_modules/.bin/prisma db push --schema prisma/schema.prisma --skip-generate && /tools/node_modules/.bin/tsx prisma/seed.ts; fi && exec node server.js"]
+# AUTH_URL: si no se define, usa la URL pública que Render inyecta (RENDER_EXTERNAL_URL).
+CMD ["sh", "-c", "export AUTH_URL=\"${AUTH_URL:-$RENDER_EXTERNAL_URL}\"; [ -z \"$AUTH_URL\" ] && unset AUTH_URL; if [ \"$SKIP_DB_SETUP\" != \"1\" ]; then /tools/node_modules/.bin/prisma db push --schema prisma/schema.prisma --skip-generate && /tools/node_modules/.bin/tsx prisma/seed.ts; fi && exec node server.js"]

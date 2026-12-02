@@ -5,16 +5,12 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { db } from "@/lib/db";
 import { adminLoginEmail, adminUsername, checkAdminPassword, safeEqual } from "@/lib/admin-auth";
 
-/**
- * Dominio permitido para iniciar sesión. La app original solo aceptaba @unsch.edu.pe.
- * ALLOWED_EMAIL_DOMAIN="*" permite cualquier cuenta de Google (útil para pruebas).
- */
-const allowedDomain = (process.env.ALLOWED_EMAIL_DOMAIN ?? "unsch.edu.pe").trim().toLowerCase();
+/** Solo correos universitarios peruanos: terminan en .edu.pe (ej. @unsch.edu.pe). */
+export const ALLOWED_EMAIL_SUFFIX = ".edu.pe";
 
 export function isAllowedEmail(email?: string | null) {
-  if (!email) return false;
-  if (allowedDomain === "*" || allowedDomain === "") return true;
-  return email.toLowerCase().endsWith("@" + allowedDomain);
+  const e = email?.trim().toLowerCase() ?? "";
+  return e.split("@").length === 2 && e.split("@")[1].endsWith(ALLOWED_EMAIL_SUFFIX);
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

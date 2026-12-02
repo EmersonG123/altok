@@ -15,14 +15,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/">) {
   if (user) redirect(user.onboarded ? "/pendientes" : "/onboarding");
 
   const { error } = await searchParams;
-  const domain = (process.env.ALLOWED_EMAIL_DOMAIN ?? "unsch.edu.pe").trim();
-  const domainLabel = domain === "*" || domain === "" ? null : "@" + domain;
+  const domainLabel = "universitarios (.edu.pe)";
 
   let errorMsg: string | null = null;
   if (error === "AccessDenied")
-    errorMsg = domainLabel
-      ? `Solo se admite el dominio oficial ${domainLabel} (ej. no @gmail.com).`
-      : "No se pudo verificar tu cuenta de Google.";
+    errorMsg = "Solo se admiten correos universitarios que terminen en .edu.pe (ej. @unsch.edu.pe, no @gmail.com).";
   else if (error) errorMsg = "No se pudo iniciar sesión con Google. Inténtalo nuevamente.";
 
   return (

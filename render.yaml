@@ -17,8 +17,6 @@ services:
         sync: false
       - key: AUTH_GOOGLE_SECRET
         sync: false
-      - key: ALLOWED_EMAIL_DOMAIN
-        value: unsch.edu.pe
       - key: ADMIN_EMAILS
         sync: false
       # Usuario del acceso admin (opcional, por defecto "admin"). La contraseña se cambia en el panel.

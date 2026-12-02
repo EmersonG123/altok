@@ -17,13 +17,14 @@ URIs de redireccionamiento autorizados:
 
 ## 2. Desplegar en Render
 1. Sube esta carpeta a un repositorio de GitHub.
-2. Render → **New → Blueprint** → elige el repo (usa `render.yaml`: crea la base y la web).
-3. Completa `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` y `ADMIN_EMAILS`.
-   El build crea las tablas y carga los datos de ejemplo la primera vez.
+2. Crea la base en **Neon** (neon.tech) y copia su *connection string*.
+3. Render → **New → Blueprint** → elige el repo (usa `render.yaml`: crea solo la web).
+4. Completa `DATABASE_URL` (Neon), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` y `ADMIN_EMAILS`.
+   Al arrancar, el contenedor crea las tablas y carga los datos de ejemplo si la base está vacía.
 
 ## Local (opcional)
 ```
-cp .env.example .env      # completa DATABASE_URL (External URL de Render) y Google
+cp .env.example .env      # completa DATABASE_URL (Neon o Postgres local) y Google
 npm install
 npm run db:push && npm run db:seed
 npm run dev

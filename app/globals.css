@@ -87,3 +87,43 @@ body {
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* ───────── Animaciones del login ───────── */
+@theme {
+  --animate-shake: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-fade-up: fade-up 0.5s ease-out both;
+  --animate-float: float 5s ease-in-out infinite;
+  --animate-kenburns: kenburns 18s ease-in-out infinite alternate;
+  --animate-pop: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(3px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1); }
+    to { transform: scale(1.12) translate(-2%, -2%); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.6); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -17,6 +17,7 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
+  passwordHash  String?   // solo la cuenta del acceso admin por usuario/contraseña
   createdAt     DateTime  @default(now())
 
   // StudentProfile
@@ -121,6 +122,7 @@ enum AuditActionType {
   PAYMENT_APPROVED
   PAYMENT_REJECTED
   REPORT_RESOLVED
+  PASSWORD_CHANGED
 }
 
 model Task {

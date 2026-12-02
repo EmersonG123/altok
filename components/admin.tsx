@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
 import type { AuditActionType, EvaluationType, ResourceCategory, ResourceFormat, Seccion, YapeStatus } from "@prisma/client";
-import { addResource, resolveErrorReport, reviewYapePayment, saveTask } from "@/app/actions";
+import { addResource, changeAdminPassword, resolveErrorReport, reviewYapePayment, saveTask } from "@/app/actions";
 import {
   ALL_COURSES,
   AUDIT_ACTION,
@@ -60,12 +61,13 @@ type Payment = {
 };
 type Audit = { id: string; actorEmail: string; actionType: AuditActionType; targetTitle: string; details: string; timestampText: string };
 
-type Tab = "TASKS" | "RESOURCES" | "PAYMENTS" | "AUDIT";
+type Tab = "TASKS" | "RESOURCES" | "PAYMENTS" | "AUDIT" | "ACCOUNT";
 const TABS: { id: Tab; label: string }[] = [
   { id: "TASKS", label: "Pendientes" },
   { id: "RESOURCES", label: "Recursos" },
   { id: "PAYMENTS", label: "Pagos Yape" },
   { id: "AUDIT", label: "Auditoría" },
+  { id: "ACCOUNT", label: "Cuenta" },
 ];
 
 export function AdminPanel(props: {
@@ -75,6 +77,8 @@ export function AdminPanel(props: {
   resources: Resource[];
   payments: Payment[];
   audit: Audit[];
+  adminUsername: string;
+  usingDefaultPassword: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("TASKS");
   const [toast, setToast] = useState<string | null>(null);
@@ -88,9 +92,16 @@ export function AdminPanel(props: {
 
   return (
     <div className="space-y-4">
+      {props.usingDefaultPassword && tab !== "ACCOUNT" && (
+        <button onClick={() => setTab("ACCOUNT")} className="flex w-full items-center gap-2 rounded-xl border border-amber/40 bg-amber-soft px-3 py-2.5 text-left text-sm text-amber-dark transition hover:brightness-95">
+          <Icon name="alert" className="size-4 shrink-0" />
+          <span className="flex-1">El acceso admin usa la contraseña inicial. <b>Cámbiala ahora</b>.</span>
+          <Icon name="chevR" className="size-4" />
+        </button>
+      )}
       <div className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4">
         {TABS.map((t) => {
-          const badge = t.id === "PAYMENTS" ? pendingPayments : t.id === "TASKS" ? openReports : 0;
+          const badge = t.id === "PAYMENTS" ? pendingPayments : t.id === "TASKS" ? openReports : t.id === "ACCOUNT" && props.usingDefaultPassword ? 1 : 0;
           return (
             <button key={t.id} onClick={() => setTab(t.id)} className={tab === t.id ? "chip-on" : "chip"}>
               {t.label}
@@ -104,6 +115,7 @@ export function AdminPanel(props: {
       {tab === "RESOURCES" && <ResourcesTab resources={props.resources} notify={notify} />}
       {tab === "PAYMENTS" && <PaymentsTab payments={props.payments} />}
       {tab === "AUDIT" && <AuditTab audit={props.audit} />}
+      {tab === "ACCOUNT" && <AccountTab username={props.adminUsername} usingDefault={props.usingDefaultPassword} />}
 
       {toast && (
         <div className="fixed inset-x-0 bottom-24 z-50 mx-auto w-fit max-w-[90vw] rounded-xl bg-navy-900 px-4 py-3 text-sm text-white shadow-lg">
@@ -572,4 +584,84 @@ function AuditTab({ audit }: { audit: Audit[] }) {
       ))}
     </div>
   );
+}
+
+// ───────── Cuenta ─────────
+
+function AccountTab({ username, usingDefault }: { username: string; usingDefault: boolean }) {
+  const [state, action] = useActionState(changeAdminPassword, null);
+  const [next, setNext] = useState("");
+  const [show, setShow] = useState(false);
+  const strength = passwordStrength(next);
+
+  return (
+    <section className="card p-4 sm:p-5">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 place-items-center rounded-xl bg-denim-soft text-denim"><Icon name="key" className="size-5" /></span>
+        <div>
+          <h2 className="font-bold text-navy-900">Contraseña del acceso admin</h2>
+          <p className="text-xs text-slate-500">
+            Usuario: <b className="text-navy-800">{username}</b>
+            {usingDefault ? " · usando la contraseña inicial" : ""}
+          </p>
+        </div>
+      </div>
+
+      {/* key limpia el formulario tras un cambio exitoso */}
+      <form key={state?.ok ? state.at : "form"} action={action} className="mt-5 space-y-3">
+        <div>
+          <label className="label" htmlFor="current">Contraseña actual</label>
+          <input id="current" name="current" type={show ? "text" : "password"} required autoComplete="current-password" className="input" />
+        </div>
+        <div>
+          <label className="label" htmlFor="next">Nueva contraseña</label>
+          <input id="next" name="next" type={show ? "text" : "password"} required minLength={8} autoComplete="new-password" className="input" onChange={(e) => setNext(e.target.value)} />
+          <div className="mt-2 flex gap-1" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className={`h-1 flex-1 rounded-full transition-colors ${i < strength.score ? strength.color : "bg-surface-alt"}`} />
+            ))}
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500">{next ? strength.label : "Mínimo 8 caracteres. Mezcla letras, números y símbolos."}</p>
+        </div>
+        <div>
+          <label className="label" htmlFor="confirm">Confirmar nueva contraseña</label>
+          <input id="confirm" name="confirm" type={show ? "text" : "password"} required autoComplete="new-password" className="input" />
+        </div>
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="size-4 accent-denim" /> Mostrar contraseñas
+        </label>
+
+        {state?.error && <p key={state.at} className="animate-shake rounded-[10px] bg-red-soft px-3 py-2 text-sm text-red-dark">{state.error}</p>}
+        {state?.ok && <p className="animate-fade-up rounded-[10px] bg-green-soft px-3 py-2 text-sm text-green-dark">{state.ok}</p>}
+
+        <SubmitPassword />
+      </form>
+    </section>
+  );
+}
+
+function SubmitPassword() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" disabled={pending} className="btn-primary w-full py-3">
+      <Icon name="check" className="size-4" /> {pending ? "Guardando…" : "Actualizar contraseña"}
+    </button>
+  );
+}
+
+function passwordStrength(p: string) {
+  let score = 0;
+  if (p.length >= 8) score++;
+  if (p.length >= 12) score++;
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++;
+  if (/d/.test(p) && /[^A-Za-z0-9]/.test(p)) score++;
+  if (p.length < 8) score = Math.min(score, 1);
+  const levels = [
+    { label: "Muy débil", color: "bg-red" },
+    { label: "Débil", color: "bg-red" },
+    { label: "Aceptable", color: "bg-amber" },
+    { label: "Buena", color: "bg-green" },
+    { label: "Fuerte", color: "bg-green" },
+  ];
+  return { score: Math.max(score, p ? 1 : 0), ...levels[score] };
 }

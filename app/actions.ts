@@ -14,6 +14,7 @@ import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { db } from "@/lib/db";
 import { requireAdmin, requireUser } from "@/lib/session";
+import { checkAdminPassword, getAdminAccount, hashPassword } from "@/lib/admin-auth";
 import { ESCUELA, EVALUATION_TYPE, RESOURCE_CATEGORY, RESOURCE_FORMAT, SECCION, YAPE, coursesFor } from "@/lib/constants";
 import { formatShortDayMonth, limaToDate } from "@/lib/dates";
 
@@ -31,7 +32,9 @@ export async function loginWithGoogle() {
   await signIn("google", { redirectTo: "/onboarding" });
 }
 
-export async function loginAsAdmin(_prev: string | null, form: FormData): Promise<string | null> {
+export type AdminLoginState = { error: string; at: number } | null;
+
+export async function loginAsAdmin(_prev: AdminLoginState, form: FormData): Promise<AdminLoginState> {
   try {
     await signIn("admin", {
       username: form.get("username"),
@@ -39,7 +42,7 @@ export async function loginAsAdmin(_prev: string | null, form: FormData): Promis
       redirectTo: "/admin",
     });
   } catch (e) {
-    if (e instanceof AuthError) return "Usuario o contraseña incorrectos.";
+    if (e instanceof AuthError) return { error: "Usuario o contraseña incorrectos.", at: Date.now() };
     throw e; // el redirect de éxito se propaga como excepción
   }
   return null;
@@ -315,4 +318,28 @@ export async function reviewYapePayment(id: string, approve: boolean) {
     });
   }
   refresh();
+}
+
+// ───────── Cuenta admin ─────────
+
+export type PasswordState = { ok?: string; error?: string; at: number } | null;
+
+export async function changeAdminPassword(_prev: PasswordState, form: FormData): Promise<PasswordState> {
+  const admin = await requireAdmin();
+  const current = String(form.get("current") ?? "");
+  const next = String(form.get("next") ?? "");
+  const confirm = String(form.get("confirm") ?? "");
+  const at = Date.now();
+
+  const account = await getAdminAccount();
+  if (!account) return { error: "No hay cuenta admin: define ADMIN_EMAILS en el servidor.", at };
+  if (!(await checkAdminPassword(current, account.passwordHash))) return { error: "La contraseña actual no es correcta.", at };
+  if (next.length < 8) return { error: "La nueva contraseña debe tener al menos 8 caracteres.", at };
+  if (next !== confirm) return { error: "La confirmación no coincide con la nueva contraseña.", at };
+  if (next === current) return { error: "La nueva contraseña debe ser distinta de la actual.", at };
+
+  await db.user.update({ where: { id: account.id }, data: { passwordHash: await hashPassword(next) } });
+  await audit(admin.email, "PASSWORD_CHANGED", account.email, "Contraseña del acceso admin actualizada");
+  revalidatePath("/admin");
+  return { ok: "Contraseña actualizada. Úsala en tu próximo ingreso.", at };
 }

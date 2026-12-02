@@ -19,7 +19,7 @@ URIs de redireccionamiento autorizados:
 1. Sube esta carpeta a un repositorio de GitHub.
 2. Crea la base en **Neon** (neon.tech) y copia su *connection string*.
 3. Render → **New → Blueprint** → elige el repo (usa `render.yaml`: crea solo la web).
-4. Completa `DATABASE_URL` (Neon), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` y `ADMIN_EMAILS` (y opcionalmente `ADMIN_USERNAME` / `ADMIN_PASSWORD` para entrar como admin sin Google).
+4. Completa `DATABASE_URL` (Neon), `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` y `ADMIN_EMAILS` (acceso admin sin Google: usuario `admin`, contraseña inicial `admin123`, que se cambia en Panel Administrador → Cuenta).
    Al arrancar, el contenedor crea las tablas y carga los datos de ejemplo si la base está vacía.
 
 ## Local (opcional)

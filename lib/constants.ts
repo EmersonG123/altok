@@ -60,6 +60,7 @@ export const AUDIT_ACTION: Record<AuditActionType, string> = {
   PAYMENT_APPROVED: "Pago Yape aprobado",
   PAYMENT_REJECTED: "Pago Yape rechazado",
   REPORT_RESOLVED: "Reporte revisado",
+  PASSWORD_CHANGED: "Cambio de contraseña admin",
 };
 
 export const ERROR_REASONS = [

@@ -1,9 +1,9 @@
-import { timingSafeEqual } from "node:crypto";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { db } from "@/lib/db";
+import { adminLoginEmail, adminUsername, checkAdminPassword, safeEqual } from "@/lib/admin-auth";
 
 /**
  * Dominio permitido para iniciar sesión. La app original solo aceptaba @unsch.edu.pe.
@@ -17,17 +17,6 @@ export function isAllowedEmail(email?: string | null) {
   return email.toLowerCase().endsWith("@" + allowedDomain);
 }
 
-function safeEqual(a: string, b: string) {
-  const ba = Buffer.from(a);
-  const bb = Buffer.from(b);
-  return ba.length === bb.length && timingSafeEqual(ba, bb);
-}
-
-/** Correo con el que entra el admin por usuario/contraseña: el primero de ADMIN_EMAILS. */
-function adminLoginEmail() {
-  return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).find(Boolean) ?? null;
-}
-
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
   providers: [
@@ -36,24 +25,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       clientId: process.env.AUTH_GOOGLE_ID || process.env.GOOGLE_CLIENT_ID,
       clientSecret: process.env.AUTH_GOOGLE_SECRET || process.env.GOOGLE_CLIENT_SECRET,
     }),
-    // Acceso de administrador con usuario y contraseña (ADMIN_USERNAME / ADMIN_PASSWORD).
+    // Acceso de administrador con usuario y contraseña (inicial: admin / admin123).
     Credentials({
       id: "admin",
       name: "Administrador",
       credentials: { username: {}, password: {} },
       async authorize(creds) {
-        const expectedUser = process.env.ADMIN_USERNAME;
-        const expectedPass = process.env.ADMIN_PASSWORD;
         const email = adminLoginEmail();
-        if (!expectedUser || !expectedPass || !email) return null;
+        if (!email) return null;
         const username = String(creds?.username ?? "").trim();
         const password = String(creds?.password ?? "");
-        if (!safeEqual(username, expectedUser) || !safeEqual(password, expectedPass)) return null;
-        return db.user.upsert({
-          where: { email },
-          update: {},
-          create: { email, name: "Administrador", acceptedLey29733: true, onboarded: true },
-        });
+        if (!safeEqual(username.toLowerCase(), adminUsername().toLowerCase())) return null;
+        const existing = await db.user.findUnique({ where: { email } });
+        if (!(await checkAdminPassword(password, existing?.passwordHash ?? null))) return null;
+        return (
+          existing ??
+          db.user.create({ data: { email, name: "Administrador", acceptedLey29733: true, onboarded: true } })
+        );
       },
     }),
   ],

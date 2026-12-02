@@ -2,10 +2,11 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { AdminPanel } from "@/components/admin";
 import { formatFullTimestamp } from "@/lib/dates";
+import { adminUsername, getAdminAccount } from "@/lib/admin-auth";
 
 export default async function AdminPage() {
   await requireAdmin();
-  const [tasks, reports, resources, payments, audit] = await Promise.all([
+  const [tasks, reports, resources, payments, audit, adminAccount] = await Promise.all([
     db.task.findMany({ orderBy: { dueAt: "asc" } }),
     db.errorReport.findMany({ orderBy: [{ isResolved: "asc" }, { createdAt: "desc" }] }),
     db.resource.findMany({ orderBy: { createdAt: "desc" } }),
@@ -23,11 +24,14 @@ export default async function AdminPage() {
       },
     }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 200 }),
+    getAdminAccount(),
   ]);
 
   return (
     <AdminPanel
       now={Date.now()}
+      adminUsername={adminUsername()}
+      usingDefaultPassword={!adminAccount?.passwordHash}
       tasks={tasks.map((t) => ({ ...t, due: t.dueAt.getTime(), dueAt: undefined, publishedAt: undefined }))}
       reports={reports.map((r) => ({ ...r, createdAtText: formatFullTimestamp(r.createdAt), createdAt: undefined }))}
       resources={resources.map((r) => ({

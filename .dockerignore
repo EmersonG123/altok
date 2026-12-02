@@ -13,3 +13,4 @@ AGENTS.md
 CLAUDE.md
 *.tsbuildinfo
 npm-debug.log*
+env.txt
